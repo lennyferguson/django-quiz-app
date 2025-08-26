@@ -51,7 +51,7 @@ A modern web application that uses Django, PostgreSQL, and Ollama Local AI to ge
    
    # Ollama Configuration
    OLLAMA_BASE_URL=http://host.docker.internal:11434
-   OLLAMA_MODEL=llama2
+   OLLAMA_MODEL=gemma3:1b
    ```
 
 4. **Run the application**
@@ -118,6 +118,7 @@ You can use any model available in Ollama. Some popular options:
 - `mistral` - Fast and efficient
 - `codellama` - Good for programming topics
 - `llama2:13b` - Larger, more capable model
+- `gemma3:1b` - Gemma is a lightweight, family of models from Google built on Gemini technology
 
 To change the model, update the `OLLAMA_MODEL` environment variable in your `.env` file.
 

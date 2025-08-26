@@ -117,6 +117,14 @@ curl -X POST http://localhost:11434/api/generate \
    ```bash
    ollama pull llama2:13b
    ```
+   
+   **gemma3:1b**
+   - Gemma is a lightweight, family of models from Google built on Gemini technology
+   - The Gemma 3 models are multimodal—processing text and images—and feature a 128K context window with support for over 140 languages.
+   - ~800MB download
+   ```bash
+   ollama pull gemma3:1b
+   ```
 
 ### Model Management
 
