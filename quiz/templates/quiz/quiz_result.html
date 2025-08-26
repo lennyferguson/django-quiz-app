@@ -1,0 +1,125 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Quiz Results{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header text-center">
+                <h3><i class="fas fa-trophy me-2"></i>Quiz Results</h3>
+                <p class="mb-0">{{ attempt.quiz.topic }}</p>
+            </div>
+            <div class="card-body">
+                <!-- Score Summary -->
+                <div class="text-center mb-4">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h4>{{ attempt.score }}/{{ attempt.total_questions }}</h4>
+                                    <p class="mb-0">Correct Answers</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h4>{{ attempt.get_percentage|floatformat:1 }}%</h4>
+                                    <p class="mb-0">Score Percentage</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-secondary text-white">
+                                <div class="card-body">
+                                    <h4>{{ attempt.total_questions|add:"-attempt.score" }}</h4>
+                                    <p class="mb-0">Incorrect Answers</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Performance Message -->
+                <div class="text-center mb-4">
+                    {% if attempt.get_percentage >= 80 %}
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-star me-2"></i>Excellent! Great job!</h5>
+                            <p class="mb-0">You have a strong understanding of this topic.</p>
+                        </div>
+                    {% elif attempt.get_percentage >= 60 %}
+                        <div class="alert alert-warning">
+                            <h5><i class="fas fa-thumbs-up me-2"></i>Good work!</h5>
+                            <p class="mb-0">You're on the right track, keep learning!</p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <h5><i class="fas fa-lightbulb me-2"></i>Keep learning!</h5>
+                            <p class="mb-0">Review the correct answers below to improve your knowledge.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Question Results -->
+                <h5 class="mb-3"><i class="fas fa-list me-2"></i>Question Details</h5>
+                
+                {% for result in question_results %}
+                <div class="card mb-3 {% if result.is_correct %}border-success{% else %}border-danger{% endif %}">
+                    <div class="card-header {% if result.is_correct %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+                        <h6 class="mb-0">
+                            <span class="badge bg-light text-dark me-2">Q{{ forloop.counter }}</span>
+                            {% if result.is_correct %}
+                                <i class="fas fa-check-circle me-2"></i>Correct!
+                            {% else %}
+                                <i class="fas fa-times-circle me-2"></i>Incorrect
+                            {% endif %}
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="fw-bold">{{ result.question.question_text }}</p>
+                        
+                        <div class="row">
+                            {% for option in result.question.options %}
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-secondary me-2">{{ forloop.counter|stringformat:"c" }}</span>
+                                    <span class="{% if forloop.counter0 == result.correct_answer %}fw-bold text-success{% elif forloop.counter0 == result.user_answer %}fw-bold text-danger{% endif %}">
+                                        {{ option }}
+                                        {% if forloop.counter0 == result.correct_answer %}
+                                            <i class="fas fa-check-circle text-success ms-2"></i>
+                                        {% elif forloop.counter0 == result.user_answer and not result.is_correct %}
+                                            <i class="fas fa-times-circle text-danger ms-2"></i>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if not result.is_correct %}
+                        <div class="mt-3 p-3 bg-light rounded">
+                            <small class="text-muted">
+                                <strong>Your answer:</strong> {{ result.user_answer_text }}<br>
+                                <strong>Correct answer:</strong> {{ result.correct_answer_text }}
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <!-- Action Buttons -->
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home me-2"></i>Create New Quiz
+                    </a>
+                    <a href="{% url 'take_quiz' attempt.quiz.id %}" class="btn btn-outline-primary btn-lg ms-2">
+                        <i class="fas fa-redo me-2"></i>Retake Quiz
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

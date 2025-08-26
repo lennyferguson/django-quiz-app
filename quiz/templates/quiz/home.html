@@ -1,0 +1,137 @@
+{% extends 'quiz/base.html' %}
+
+{% block title %}Home - Quiz Generator{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header text-center">
+                <h3><i class="fas fa-magic me-2"></i>Create Your Quiz</h3>
+            </div>
+            <div class="card-body">
+                <form id="quizForm">
+                    <div class="mb-4">
+                        <label for="topic" class="form-label fw-bold">What topic would you like to create a quiz about?</label>
+                        <input type="text" class="form-control form-control-lg" id="topic" name="topic" 
+                               placeholder="e.g., Python Programming, World History, Space Science..." required>
+                        <div class="form-text">Enter any topic and Ollama Local AI will generate 5 multiple choice questions for you!</div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg" id="createBtn">
+                            <i class="fas fa-wand-magic-sparkles me-2"></i>Generate Quiz
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="loading text-center mt-4" id="loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Creating your quiz with Ollama Local AI...</p>
+                </div>
+                
+                <div id="result" class="mt-4"></div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header text-center">
+                <h4><i class="fas fa-info-circle me-2"></i>How it works</h4>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <i class="fas fa-edit fa-2x text-primary mb-2"></i>
+                            <h5>1. Enter Topic</h5>
+                            <p class="text-muted">Choose any subject you're interested in</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <i class="fas fa-server fa-2x text-primary mb-2"></i>
+                            <h5>2. Local AI Generates</h5>
+                            <p class="text-muted">Ollama creates 5 questions with 4 options each</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <i class="fas fa-check-circle fa-2x text-primary mb-2"></i>
+                            <h5>3. Take & Learn</h5>
+                            <p class="text-muted">Answer questions and see your results</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#quizForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const topic = $('#topic').val().trim();
+        if (!topic) {
+            alert('Please enter a topic for your quiz.');
+            return;
+        }
+        
+        // Show loading
+        $('#createBtn').prop('disabled', true);
+        $('#loading').show();
+        $('#result').empty();
+        
+        // Create quiz
+        $.ajax({
+            url: '{% url "create_quiz" %}',
+            method: 'POST',
+            data: {
+                topic: topic,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#result').html(`
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-check-circle me-2"></i>${response.message}</h5>
+                            <a href="/quiz/${response.quiz_id}/" class="btn btn-success mt-2">
+                                <i class="fas fa-play me-2"></i>Start Quiz
+                            </a>
+                        </div>
+                    `);
+                } else {
+                    $('#result').html(`
+                        <div class="alert alert-danger">
+                            <h5><i class="fas fa-exclamation-triangle me-2"></i>Error</h5>
+                            <p>${response.error}</p>
+                        </div>
+                    `);
+                }
+            },
+            error: function(xhr) {
+                let errorMsg = 'An error occurred while creating the quiz.';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    errorMsg = xhr.responseJSON.error;
+                }
+                $('#result').html(`
+                    <div class="alert alert-danger">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>Error</h5>
+                        <p>${errorMsg}</p>
+                    </div>
+                `);
+            },
+            complete: function() {
+                $('#createBtn').prop('disabled', false);
+                $('#loading').hide();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
